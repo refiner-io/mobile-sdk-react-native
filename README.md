@@ -191,7 +191,7 @@ By default (`"auto"`), surveys follow your app's light or dark appearance. That 
 
 You can call `Set Color Scheme` at any time, also before initialization. A survey that is already open switches to the new scheme right away. The setting is not saved between app launches, so call it again on every launch, for example where you initialize Refiner.
 
-Dark mode colors are part of your survey design and are set in the [Branding settings](https://refiner.io/docs/kb/design/branding/#dark-mode) of a theme or survey. Surveys without dark mode colors are always shown with their light colors.
+Dark mode colors are part of your survey design and are set in the Branding settings of a theme or survey. Surveys without dark mode colors are always shown with their light colors.
 
 ```javascript
 RNRefiner.setColorScheme("dark");
