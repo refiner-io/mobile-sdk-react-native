@@ -169,7 +169,11 @@ RNRefiner.setLocale("en");
 
 ### Set Country
 
-The `Set Country` method sets the country for a user. It is sent together with the locale.
+By default, Refiner works out a user's country from their IP address. Use `Set Country` to set the country yourself, for example when your app already knows it from the user's profile. Setting the country turns off the IP-based detection.
+
+The expected format is a two letter [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code.
+
+Call `Set Country` before `Identify User`, so the country is sent from the first request on. The value is saved on the device and sent with every request.
 
 ```javascript
 RNRefiner.setCountry("US");
