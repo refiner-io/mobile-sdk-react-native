@@ -54,7 +54,7 @@ public class RNRefiner: RCTEventEmitter {
         // main thread, and `Refiner.instance.initialize` must run *before* anything else
         // touches `Refiner.instance` (e.g. the callback closures) — otherwise the model
         // is accessed before initialization completes and no network sync ever fires.
-        DispatchQueue.main.async { [weak self] in
+        runOnMain { [weak self] in
             guard let self = self else { return }
             guard !self.didInitialize else { return }
             self.didInitialize = true
@@ -66,12 +66,12 @@ public class RNRefiner: RCTEventEmitter {
     
     @objc(setProject:)
     func setProject(_ projectId: String) {
-        Refiner.instance.setProject(with: projectId)
+        runOnMain { Refiner.instance.setProject(with: projectId) }
     }
     
     @objc(identifyUser:withUserTraits:withLocale:withSignature:withWriteOperation:)
     func identifyUser(_ userId: String?, userTraits: NSDictionary, locale: String?, signature: String?, writeOperation: String?) {
-        DispatchQueue.main.async {
+        runOnMain {
             // Convert NSDictionary to Swift Dictionary
             var userTraitsMap: [String: Any] = [:]
             for (key, value) in userTraits {
@@ -99,7 +99,7 @@ public class RNRefiner: RCTEventEmitter {
     
     @objc(setUser:withUserTraits:withLocale:withSignature:)
     func setUser(_ userId: String?, userTraits: NSDictionary?, locale: String?, signature: String?) {
-        DispatchQueue.main.async {
+        runOnMain {
             let userTraitsMap = userTraits?.toSwiftDictionary() ?? [:]
             try? Refiner.instance.setUser(userId: userId, userTraits: userTraitsMap, locale: locale, signature: signature)
         }
@@ -107,58 +107,58 @@ public class RNRefiner: RCTEventEmitter {
     
     @objc
     func resetUser() {
-        Refiner.instance.resetUser()
+        runOnMain { Refiner.instance.resetUser() }
     }
 
     @objc
     func disableClient() {
-        Refiner.instance.disableClient()
+        runOnMain { Refiner.instance.disableClient() }
     }
 
     @objc
     func enableClient() {
-        Refiner.instance.enableClient()
+        runOnMain { Refiner.instance.enableClient() }
     }
     
     @objc(trackEvent:)
     func trackEvent(_ eventName: String) {
-        Refiner.instance.trackEvent(name: eventName)
+        runOnMain { Refiner.instance.trackEvent(name: eventName) }
     }
     
     @objc(trackScreen:)
     func trackScreen(_ screenName: String) {
-        Refiner.instance.trackScreen(name: screenName)
+        runOnMain { Refiner.instance.trackScreen(name: screenName) }
     }
     
     @objc
     func ping() {
-        Refiner.instance.ping()
+        runOnMain { Refiner.instance.ping() }
     }
     
     @objc(showForm:withForce:)
     func showForm(_ formUuid: String, force: Bool) {
-        DispatchQueue.main.async {
+        runOnMain {
             Refiner.instance.showForm(uuid: formUuid, force: force)
         }
     }
     
     @objc(dismissForm:)
     func dismissForm(_ formUuid: String) {
-        DispatchQueue.main.async {
+        runOnMain {
             Refiner.instance.dismissForm(uuid: formUuid)
         }
     }
     
     @objc(closeForm:)
     func closeForm(_ formUuid: String) {
-        DispatchQueue.main.async {
+        runOnMain {
             Refiner.instance.closeForm(uuid: formUuid)
         }
     }
     
     @objc(addToResponse:)
     func addToResponse(_ contextualData: NSDictionary?) {
-        DispatchQueue.main.async {
+        runOnMain {
             let contextualDataMap = contextualData?.toSwiftDictionary() ?? [:]
             Refiner.instance.addToResponse(data: contextualDataMap)
         }
@@ -166,27 +166,27 @@ public class RNRefiner: RCTEventEmitter {
     
     @objc
     func startSession() {
-        Refiner.instance.startSession()
+        runOnMain { Refiner.instance.startSession() }
     }
 
     @objc(setLocale:)
     func setLocale(_ locale: String) {
-        Refiner.instance.setLocale(locale)
+        runOnMain { Refiner.instance.setLocale(locale) }
     }
 
     @objc(setCountry:)
     func setCountry(_ country: String) {
-        Refiner.instance.setCountry(country)
+        runOnMain { Refiner.instance.setCountry(country) }
     }
 
     @objc(setColorScheme:)
     func setColorScheme(_ colorScheme: String) {
-        Refiner.instance.setColorScheme(colorScheme)
+        runOnMain { Refiner.instance.setColorScheme(colorScheme) }
     }
 
     @objc(setAnonymousId:)
     func setAnonymousId(_ anonymousId: String) {
-        Refiner.instance.setAnonymousId(anonymousId)
+        runOnMain { Refiner.instance.setAnonymousId(anonymousId) }
     }
     
     // MARK: - Architecture Detection Methods
@@ -219,9 +219,7 @@ public class RNRefiner: RCTEventEmitter {
     
     @objc(attachToResponse:)
     func attachToResponse(_ contextualData: [String: Any]?) {
-        DispatchQueue.main.async {
-            self.addToResponse(contextualData as NSDictionary?)
-        }
+        addToResponse(contextualData as NSDictionary?)
     }
     
     // MARK: - Event Emitter Methods
@@ -239,6 +237,13 @@ public class RNRefiner: RCTEventEmitter {
     }
     
     // MARK: - Private Methods
+
+    /// Every call into the SDK goes through here, so calls reach it in the order JS made them.
+    /// Always asynchronous, even when already on the main thread: running inline would
+    /// overtake calls that are still waiting.
+    private func runOnMain(_ call: @escaping () -> Void) {
+        DispatchQueue.main.async(execute: call)
+    }
     
     private func registerCallbacks() {
         Refiner.instance.onBeforeShow = { [weak self] formId, formConfig in
