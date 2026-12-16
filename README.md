@@ -28,7 +28,7 @@ your `ios/Podfile` inside your app target, using the `RefinerSDK` version this p
 (see `refiner-react-native.podspec`):
 
 ```ruby
-pod 'RefinerSDK', :git => 'https://github.com/refiner-io/mobile-sdk-ios.git', :tag => '2.2.1'
+pod 'RefinerSDK', :git => 'https://github.com/refiner-io/mobile-sdk-ios.git', :tag => '2.3.0'
 ```
 
 Then run `pod install` in your `ios` directory.
@@ -258,7 +258,7 @@ RNRefiner.startSession();
 
 ### Reset User
 
-Call `Reset User` to reset the user identifier previously set through `Identify User`. We recommend calling this method when the user logs out from your app.
+Call `Reset User` to reset the user identifier previously set through `Identify User`. We recommend calling this method when the user logs out from your app. It also clears data set with `addToResponse` and closes an open survey. To set data for the next user, call `addToResponse` after `resetUser`.
 
 ```javascript
 RNRefiner.resetUser();
