@@ -28,7 +28,7 @@ your `ios/Podfile` inside your app target, using the `RefinerSDK` version this p
 (see `refiner-react-native.podspec`):
 
 ```ruby
-pod 'RefinerSDK', :git => 'https://github.com/refiner-io/mobile-sdk-ios.git', :tag => '2.0.0'
+pod 'RefinerSDK', :git => 'https://github.com/refiner-io/mobile-sdk-ios.git', :tag => '2.2.1'
 ```
 
 Then run `pod install` in your `ios` directory.
