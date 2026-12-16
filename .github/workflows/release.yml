@@ -9,10 +9,14 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       id-token: write
+    outputs:
+      version: ${{ steps.version.outputs.VERSION }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Extract version from tag
         id: version
@@ -26,23 +30,31 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           registry-url: "https://registry.npmjs.org"
 
       - name: Install dependencies
-        run: npm install --legacy-peer-deps --ignore-scripts
+        run: npm ci --legacy-peer-deps --ignore-scripts
 
       - name: Publish to npm
         run: npm publish --access public --provenance
 
+  # Separate job: the publishing job can mint an npm OIDC token, so it gets no write access
+  # to the repository, and this job cannot publish to npm.
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
       # Public release notes are reviewed and published by hand: create a DRAFT with a short
       # body (never an auto-generated commit list).
       - name: Create draft GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
-          tag_name: ${{ steps.version.outputs.VERSION }}
-          name: ${{ steps.version.outputs.VERSION }}
-          body: "refiner-react-native ${{ steps.version.outputs.VERSION }}"
+          tag_name: ${{ needs.publish.outputs.version }}
+          name: ${{ needs.publish.outputs.version }}
+          body: "refiner-react-native ${{ needs.publish.outputs.version }}"
           draft: true
