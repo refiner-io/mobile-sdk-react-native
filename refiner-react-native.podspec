@@ -76,6 +76,6 @@ Pod::Spec.new do |s|
   end
 
   # RefinerSDK dependency
-  s.dependency "RefinerSDK", "~> 2.2.1"
+  s.dependency "RefinerSDK", "~> 2.3.0"
 end
 
