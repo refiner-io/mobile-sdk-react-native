@@ -8,6 +8,8 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # Waits for a reviewer's approval before anything is published to npm.
+    environment: release
     permissions:
       contents: read
       id-token: write
